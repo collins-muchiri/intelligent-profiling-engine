@@ -1,188 +1,129 @@
-# Intelligent Profiling Engine (Nexus) 🚀
+# Intelligent Profiling Engine
 
-[![CI](https://github.com/collins-muchiri/intelligent-profiling-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/collins-muchiri/intelligent-profiling-engine/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Streamlit](https://img.shields.io/badge/Interface-Streamlit-FF4B4B.svg)](https://streamlit.io/)
-[![coverage](https://img.shields.io/badge/coverage-67%25%20of%20src%20(measured%202026--10--25)-brightgreen)](https://github.com/collins-muchiri/intelligent-profiling-engine/actions)
+**What:** A Python profiling application combining clustering, anomaly detection, NLP signals and human review. **Why:** Make profiling decisions inspectable instead of treating a model output as a final decision.
 
-A state-of-the-art **Intelligent Profiling Engine** that combines Unsupervised
-Machine Learning, Natural Language Processing (NLP), and Human-in-the-Loop
-(HITL) feedback to track, analyze, and evolve entity profiles in real-time.
+## Screenshot
 
-> **v0.2.0**: Audit remediation release. See the
-> [audit report](AUDIT_REPORT.md) and the [changelog](CHANGELOG.md) for the
-> full list of fixes, or [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
+> **Screenshot pending:** Add a screenshot captured from the current Streamlit interface, with synthetic records only.
 
----
+## Problem and intended users
 
-## 🌟 Key Features
+Analysts working with changing records need ways to identify patterns, unusual observations and text signals while retaining a human review step. This project is an experimental profiling workbench. It is not a beneficiary eligibility tool, a clinical system or an automated decision-maker.
 
-- **🧠 Hybrid Intelligence**: K-Means clustering + Isolation Forest anomaly detection with debounced JSON persistence.
-- **💬 NLP-Driven Insights**: spaCy NER + TextBlob sentiment + SentenceTransformer embeddings: loaded lazily with caching.
-- **👥 Human-in-the-Loop (HITL)**: validations + overrides stored alongside profiles.
-- **🖥️ Triple-Mode Interface**: CLI (`run.py`), Tkinter desktop (`gui_app.py`), Streamlit web (`app.py`).
-- **📈 Temporal Evolution**: behavioral signals timestamped with timezone-aware datetimes.
-- **🛠️ Synthetic Data**: config-driven generator for finance, NGO, telecom, traffic across 7 world regions.
+## Current capabilities
 
----
+- K-Means clustering for grouping profiles.
+- Isolation Forest anomaly detection.
+- NLP components documented in the codebase: spaCy named-entity recognition, TextBlob sentiment and SentenceTransformer embeddings.
+- Human review actions, including validations and overrides stored with profiles.
+- Streamlit web interface, Tkinter desktop interface and interactive CLI.
+- Configurable synthetic-data generation for multiple demonstration domains.
+- Pytest suite, GitHub Actions workflow, Docker files and developer commands in the Makefile.
 
-## 🛠️ Tech Stack
+## Stack
 
-- **Core**: Python 3.9+
-- **ML**: scikit-learn (K-Means, Isolation Forest)
-- **NLP**: spaCy, TextBlob, sentence-transformers
-- **Data**: pandas, NumPy
-- **Interfaces**: Streamlit (web), Tkinter (desktop)
-- **Visualisation**: matplotlib
-- **Packaging**: `pyproject.toml` (PEP 621)
-- **CI/CD**: GitHub Actions + Dependabot + pre-commit
+- Python
+- pandas and NumPy
+- scikit-learn
+- spaCy, TextBlob and sentence-transformers
+- Streamlit and Tkinter
+- pytest, Docker and GitHub Actions
 
----
-
-## 🚀 Quick Start
-
-### 1. Installation
+## 60-second quickstart
 
 ```bash
 git clone https://github.com/collins-muchiri/intelligent-profiling-engine.git
 cd intelligent-profiling-engine
-
 python -m venv .venv
-source .venv/bin/activate           # Windows: .venv\Scripts\activate
+```
+
+Activate the virtual environment:
+
+```bash
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install and launch:
+
+```bash
 pip install -r requirements.txt
 python -m spacy download en_core_web_sm
-```
-
-For development / tests:
-```bash
-pip install -r requirements-dev.txt
-pre-commit install
-```
-
-### 2. Launching the System
-
-#### Web Interface (Recommended)
-```bash
 streamlit run app.py
 ```
 
-#### Desktop GUI
-```bash
-python gui_app.py
-```
-
-#### Interactive CLI
-```bash
-python run.py
-```
-
-#### Synthetic Data Generator
-```bash
-python run_synthetic.py \
-    --config config/global_synthetic_config.yaml \
-    --domain finance --region NA --size 1000 \
-    --output data/output.jsonl
-```
-
-### 3. Try the Commands
-
-```
-> help
-> profile CUST-1 update --behavior amount:100 --behavior frequency:5
-> profile CUST-1
-> cluster --n 3
-> analyze anomalies
-> visualize CUST-1
-> hitl validate CUST-1 "looks like a legitimate customer"
-> exit
-```
-
-### 4. Docker (optional)
+Open the local URL printed by Streamlit. For tests and developer tools:
 
 ```bash
-make docker
-make docker-run         # starts the Streamlit app on http://localhost:8501
+pip install -r requirements-dev.txt
+make test
+make lint
+make type
+make security
 ```
 
----
+## Architecture
 
-## 📂 Project Structure
-
-```
-src/profile_system/    Core engine: Profile, Clustering, AnomalyDetection, NLP, HITL
-src/generator/         Synthetic-data generator (config-driven orchestrator + domains)
-app.py                 Streamlit web application
-gui_app.py             Tkinter desktop application
-run.py                 CLI entrypoint
-run_synthetic.py       Synthetic-data CLI
-tests/                 Pytest test suite (unit + integration)
-docs/                  mkdocs documentation source
-config/                YAML config for the synthetic generator
-Dockerfile             Multi-stage container image
-```
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
-
----
-
-## 🧪 Testing & Quality
-
-```bash
-make test              # run pytest
-make test-cov          # run pytest with coverage
-make lint              # ruff
-make type              # mypy
-make security          # pip-audit + bandit
+```text
+Synthetic generator or user-provided test records
+                 |
+                 v
+        Profile representation
+                 |
+       +---------+----------+
+       |                    |
+       v                    v
+  Clustering          Anomaly detection
+       |                    |
+       +---------+----------+
+                 |
+                 v
+       NLP text signals (when enabled)
+                 |
+                 v
+       Human validation / override
+                 |
+                 v
+   Streamlit UI | Tkinter UI | CLI
+                 |
+                 v
+          Local persistence
 ```
 
-CI runs on Python 3.9 / 3.10 / 3.11 / 3.12 on every push and PR.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the repository's design notes.
 
----
+## Results
 
-## 🚢 Deployment
+**What can be inspected:** application entry points, profiling and NLP modules, synthetic-data generator, tests, CI workflow, audit notes and changelog are committed in this repository.
 
-- **Docker**: see `Dockerfile` and `docker-compose.yml`.
-- **Environment variables**: see `.env.example`.
-- **Production checklist**: see [SECURITY.md](SECURITY.md).
+**No performance result is claimed here.** Do not infer predictive accuracy, fairness, operational suitability or processing scale from the existence of the algorithms. Re-run the tests and publish a task-specific evaluation before making those claims.
 
----
+## Data sources
 
-## 📚 Documentation
+- The repository includes a configurable synthetic-data generator. Use generated records for demonstrations and tests.
+- For a local experiment, an operator may supply records in the formats supported by the application. Review their provenance and permissions first.
+- No real beneficiary dataset or UN/NGO client dataset is claimed as part of this public portfolio project.
 
-- [Architecture](ARCHITECTURE.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security Policy](SECURITY.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
-- [Changelog](CHANGELOG.md)
-- [Audit Report](AUDIT_REPORT.md)
-- [Profiling Algorithm Guide](profiling_algorithm_guide.md)
-- [Interface Design](interface_design.md)
-- [Whitepaper](whitepaper/proposal.md)
+## Limitations and responsible use
 
----
+- Synthetic examples do not establish performance on real programme data.
+- Clustering and anomaly scores are signals for review, not evidence of fraud, risk or eligibility.
+- Human review is required before acting on a profile.
+- The open issue tracker records outstanding work on UTC timestamp normalisation, dependency-manifest consistency and enforcement of the documented permitted-use policy. Treat those as known engineering tasks, not completed controls.
+- Do not load sensitive personal or beneficiary records until the permitted-use gate, privacy controls, access controls, retention and audit requirements have been implemented and reviewed.
 
-## 🤝 Contributing
+## Roadmap
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md)
-and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+1. Resolve timestamp normalisation at ingestion and remove the narrow exception workaround.
+2. Make `pyproject.toml` the dependency source of truth and verify generated dependency files in CI.
+3. Implement and test the permitted-use policy gate before profile creation and export.
+4. Publish evaluation datasets and task-specific quality measures, including false-positive review.
+5. Add tests for data minimisation, access, retention and audit behaviour.
+6. Review every dependency update against CI and the supported Python versions.
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'feat: add AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## Licence
 
----
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-**Nexus Profile System**: *Bridging the gap between raw data and actionable intelligence.*
-
-## Contribution and license
-
-Issues and pull requests are welcome: please open an issue describing the proposed change before submitting substantive work. This project is released under the MIT License.
+MIT. See [LICENSE](LICENSE).
